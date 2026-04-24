@@ -1,0 +1,123 @@
+<!-- Barra superior de la aplicación con color primario del tema Material -->
+<mat-toolbar color="primary" class="header">
+  <span>Gestor de actividades académicas</span>
+</mat-toolbar>
+
+<!-- Contenedor principal que envuelve toda la interfaz -->
+<div class="main-container">
+
+  <!-- Tarjetas de resumen: muestran los contadores calculados con computed() -->
+  <div class="summary-cards">
+    <!-- Muestra el total de actividades registradas -->
+    <mat-card class="stat-card">Total: {{ totalActividades() }}</mat-card>
+    <!-- Muestra cuántas actividades están pendientes -->
+    <mat-card class="stat-card pending">Pendientes: {{ pendientes() }}</mat-card>
+    <!-- Muestra cuántas actividades están completadas -->
+    <mat-card class="stat-card done">Completadas: {{ completadas() }}</mat-card>
+  </div>
+
+  <!-- Tarjeta del formulario para registrar una nueva actividad -->
+  <mat-card class="form-card">
+    <mat-card-header>
+      <mat-card-title>Nueva Actividad</mat-card-title>
+    </mat-card-header>
+
+    <mat-card-content>
+      <!-- Contenedor en grid para organizar los campos del formulario -->
+      <div class="grid-form">
+
+        <!-- Campo: nombre de la actividad, enlazado con [(ngModel)] -->
+        <mat-form-field appearance="outline">
+          <mat-label>Nombre</mat-label>
+          <input matInput [(ngModel)]="nuevaActividad.nombre">
+        </mat-form-field>
+
+        <!-- Campo: materia a la que pertenece la actividad -->
+        <mat-form-field appearance="outline">
+          <mat-label>Materia</mat-label>
+          <input matInput [(ngModel)]="nuevaActividad.materia">
+        </mat-form-field>
+
+        <!-- Campo: fecha límite de entrega, usa el selector de fecha nativo -->
+        <mat-form-field appearance="outline">
+          <mat-label>Fecha de entrega</mat-label>
+          <input matInput type="date" [(ngModel)]="nuevaActividad.fecha">
+        </mat-form-field>
+
+        <!-- Campo: nivel de prioridad, usa un dropdown (mat-select) -->
+        <mat-form-field appearance="outline">
+          <mat-label>Prioridad</mat-label>
+          <mat-select [(ngModel)]="nuevaActividad.prioridad">
+            <mat-option value="Baja">Baja</mat-option>
+            <mat-option value="Media">Media</mat-option>
+            <mat-option value="Alta">Alta</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+      </div>
+    </mat-card-content>
+
+    <mat-card-actions>
+      <!-- Botón para registrar la actividad, llama al método agregarActividad() -->
+      <button mat-raised-button color="accent" (click)="agregarActividad()">
+        Registrar Actividad
+      </button>
+    </mat-card-actions>
+  </mat-card>
+
+  <!-- Sección de filtros para mostrar todas, pendientes o completadas -->
+  <div class="filter-section">
+    <!-- mat-button-toggle-group agrupa los botones de filtro -->
+    <!-- (change) llama a cambiarFiltro() cuando el usuario selecciona una opción -->
+    <mat-button-toggle-group (change)="cambiarFiltro($event.value)" value="todas">
+      <mat-button-toggle value="todas">Todas</mat-button-toggle>
+      <mat-button-toggle value="pendientes">Pendientes</mat-button-toggle>
+      <mat-button-toggle value="completadas">Completadas</mat-button-toggle>
+    </mat-button-toggle-group>
+  </div>
+
+  <!-- Lista dinámica de actividades filtradas -->
+  <div class="list-container">
+
+    <!-- @for recorre el arreglo actividadesFiltradas() -->
+    <!-- track item.id mejora el rendimiento identificando cada elemento -->
+    @for (item of actividadesFiltradas(); track item.id) {
+
+      <!-- Tarjeta por cada actividad, se aplica clase 'is-completed' si está completada -->
+      <mat-card class="activity-item" [class.is-completed]="item.completada">
+        <div class="item-content">
+
+          <!-- Checkbox para marcar la actividad como completada o pendiente -->
+          <!-- (change) llama a toggleCompletada() cuando se hace clic -->
+          <mat-checkbox [checked]="item.completada"
+                        (change)="toggleCompletada(item.id)">
+          </mat-checkbox>
+
+          <!-- Información de la actividad: nombre, materia, fecha y prioridad -->
+          <div class="info">
+            <h3>{{ item.nombre }} <span>({{ item.materia }})</span></h3>
+            <p>Entrega: {{ item.fecha }} |
+              <!-- [ngClass] aplica una clase CSS según la prioridad (baja/media/alta) -->
+              <strong [ngClass]="item.prioridad.toLowerCase()">
+                Prioridad: {{ item.prioridad }}
+              </strong>
+            </p>
+          </div>
+
+          <!-- Botón para eliminar la actividad, llama a eliminarActividad() -->
+          <button mat-icon-button color="warn"
+                  (click)="eliminarActividad(item.id)">
+            <mat-icon>delete</mat-icon>
+          </button>
+
+        </div>
+      </mat-card>
+
+    <!-- @empty se muestra cuando la lista filtrada está vacía -->
+    } @empty {
+      <p class="empty-msg">No hay actividades para mostrar.</p>
+    }
+
+  </div>
+
+</div>
